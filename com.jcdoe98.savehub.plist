@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>KeepAlive</key>
+	<true/>
+	<key>Label</key>
+	<string>com.jcdoe98.savehub</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/homebrew/bin/python3</string>
+		<string>/Users/admin/Projects/savehub/savehub.py</string>
+		<string>--root</string>
+		<string>/Users/admin/GameSaves</string>
+		<string>--data</string>
+		<string>/Users/admin/GameData</string>
+		<string>--port</string>
+		<string>8737</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/admin/Library/Logs/ProjectServices/savehub.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/admin/Library/Logs/ProjectServices/savehub.log</string>
+</dict>
+</plist>
