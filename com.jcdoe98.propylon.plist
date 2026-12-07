@@ -5,11 +5,11 @@
 	<key>KeepAlive</key>
 	<true/>
 	<key>Label</key>
-	<string>com.jcdoe98.savehub</string>
+	<string>com.jcdoe98.propylon</string>
 	<key>ProgramArguments</key>
 	<array>
 		<string>/opt/homebrew/bin/python3</string>
-		<string>/Users/admin/Projects/savehub/savehub.py</string>
+		<string>/Users/admin/Projects/propylon/propylon.py</string>
 		<string>--root</string>
 		<string>/Users/admin/GameSaves</string>
 		<string>--data</string>
@@ -20,8 +20,8 @@
 	<key>RunAtLoad</key>
 	<true/>
 	<key>StandardErrorPath</key>
-	<string>/Users/admin/Library/Logs/ProjectServices/savehub.log</string>
+	<string>/Users/admin/Library/Logs/ProjectServices/propylon.log</string>
 	<key>StandardOutPath</key>
-	<string>/Users/admin/Library/Logs/ProjectServices/savehub.log</string>
+	<string>/Users/admin/Library/Logs/ProjectServices/propylon.log</string>
 </dict>
 </plist>

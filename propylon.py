@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeps game saves for Apple TV games on this machine, and finds itself on the network by Bonjour.
+"""Propylon (formerly savehub). Keeps game saves for Apple TV games on this machine, and finds itself on the network by Bonjour.
 
 Saves live in plain folders, one per game (~/GameSaves/<game>/...). The Apple TV app fetches them when it starts
 and uploads whatever changes while it runs. Nothing is ever thrown away: a save that is replaced or deleted is
@@ -8,7 +8,7 @@ moved to <game>/.versions/ with the time it was replaced.
 It also hands out each game's data files, read only, from ~/GameData/<game>/, so they needn't be built into the
 app: tvOS may clear an app's caches at any time, and the app downloads them again when it has.
 
-    python3 savehub.py [--root ~/GameSaves] [--data ~/GameData] [--port 8737]
+    python3 propylon.py [--root ~/GameSaves] [--data ~/GameData] [--port 8737]
 
 Only the standard library, so it runs as is on a Mac or a Raspberry Pi. Bonjour uses macOS's dns-sd, or
 avahi-publish on Linux.
@@ -332,7 +332,7 @@ def setup_page(root, data_root, port):
 	if _warm["busy"] and _warm["total"]:
 		warm = f'<p class="dim">Preparing the files for the Apple TV: {100 * _warm["done"] // _warm["total"]}%</p>'
 	return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<meta http-equiv="refresh" content="5"><title>Game server</title><style>
+<meta http-equiv="refresh" content="5"><title>Propylon</title><style>
 body {{ font: 16px -apple-system, system-ui, sans-serif; background: #15130f; color: #e9e2d2; margin: 0; padding: 24px;
        max-width: 760px; }}
 h1 {{ color: #dec99e; font-weight: 600; }} h2 {{ color: #dec99e; margin: 0 0 6px; }}
@@ -341,7 +341,7 @@ section {{ background: #221e17; border: 1px solid #3a3326; border-radius: 10px; 
 ul, ol.plain {{ list-style: none; padding: 0; }} h3 {{ color: #dec99e; margin: 18px 0 4px; }}
 ul.mods li {{ margin: 4px 0; }} .ok {{ color: #9fd49a; }} .bad {{ color: #ff8f7a; }} .dim {{ color: #8a816f; }}
 </style></head><body>
-<h1>Game server on {e(host)}</h1>
+<h1>Propylon on {e(host)}</h1>
 <p>Your Apple TV finds this computer by itself when both are on the same network. Put each game's files in its
 folder below; this page updates every few seconds.</p>
 {warm}{''.join(rows)}
@@ -479,7 +479,7 @@ class Server(ThreadingHTTPServer):
 
 def advertise(port):
 	"""Announces the server by Bonjour for as long as it runs"""
-	name = f"Game saves on {socket.gethostname().split('.')[0]}"
+	name = f"Propylon on {socket.gethostname().split('.')[0]}"
 	for cmd in (["dns-sd", "-R", name, SERVICE_TYPE, "local", str(port)],
 	            ["avahi-publish-service", name, SERVICE_TYPE, str(port)]):
 		if shutil.which(cmd[0]):
@@ -499,7 +499,12 @@ def main():
 	Handler.root.mkdir(parents=True, exist_ok=True)
 	Handler.data_root = Path(args.data).expanduser()
 	for name in GAMES:
-		(Handler.data_root / name).mkdir(parents=True, exist_ok=True)
+		folder = Handler.data_root / name
+		if folder.is_symlink() and not folder.exists():
+			# a link to game files that were moved (e.g. to an archive drive): serve nothing for that game, don't stop
+			print(f"{folder} points to {folder.readlink()}, which isn't there: no game files for {name}", file=sys.stderr)
+			continue
+		folder.mkdir(parents=True, exist_ok=True)
 	server = Server(("", args.port), Handler)
 	bonjour = None if args.no_bonjour else advertise(args.port)
 	threading.Thread(target=warm_hashes, args=(Handler.data_root,), daemon=True).start()
